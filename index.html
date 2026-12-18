@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="bauhaus">
+  <title>Euskekin · Hamburguesas de Bilbao, sin rodeos.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1 & 2. Estilo Bauhaus adaptado a la paleta oficial de Euskekin */
+      --background: #FBF9F5;               /* Blanco Cálido */
+      --surface-container-low: #F4F0E8;    /* Papel cálido para tarjetas */
+      --surface-container: #EDE8DC;        /* Paneles rellenos */
+      --surface-container-high: #E3DDD0;   /* Cabeceras de tabla y estados pulsados */
+
+      --on-surface: #1C1B1B;               /* Negro Carbón */
+      --on-surface-variant: #4A4642;       /* Texto secundario con contraste > 8:1 */
+
+      --outline: #1C1B1B;                  /* Negro Carbón para bordes y sombras */
+      --outline-variant: #CFC8BA;          /* Divisores sutiles, nunca texto */
+
+      --primary: #1C1B1B;                  /* Negro Carbón: bloques primarios y hover invertido */
+      --on-primary: #FBF9F5;               /* Blanco Cálido sobre Negro Carbón */
+      --primary-container: #F4B41A;        /* Mostaza / Pan Tostado: CTAs, precios, destacados */
+      --on-primary-container: #1C1B1B;     /* Contraste ~9.5:1 sobre Mostaza */
+      --secondary: #C82A2A;                /* Rojo Eusko: bloques sólidos, barras, reglas */
+      --on-secondary: #FBF9F5;             /* Blanco Cálido sobre Rojo Eusko (5.53:1 AA) */
+      --tertiary: #1C1B1B;
+
+      /* 3. Tokens compartidos */
+      --positive: #1F6E43;
+      --on-positive: #FBF9F5;
+      --warning: #9A6B00;
+      --error: #A81E1E;
+      --on-error: #FBF9F5;
+      --focus: #C82A2A;
+
+      /* Tipografía oficial */
+      --font-headline: 'Montserrat', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Montserrat', sans-serif;
+
+      /* Escala tipográfica (Narrative) */
+      --display-size:  clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+      --subhead-size:  clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size:     clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+      --label-size:    clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Espaciado (base 4pt) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Forma y efectos Bauhaus */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Movimiento */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Reset base obligatorio */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Accesibilidad: foco visible */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus { left: var(--space-md); }
+
+    /* Tipografía */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Botones Bauhaus */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.75rem 1.35rem;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow);
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--on-surface);
+    }
+
+    .btn-crimson {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    .btn-crimson:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+    }
+
+    /* Cabecera de navegación estática */
+    .site-header {
+      border-bottom: var(--rule-heavy);
+      background-color: var(--background);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface);
+    }
+
+    .brand-logo-svg {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-name {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .brand-meta {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface);
+      text-decoration: none;
+      border: 2px solid transparent;
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background-color: var(--primary-container);
+      border-color: var(--outline);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.4rem 0.85rem;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .live-badge.is-promo {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .status-square {
+      width: 10px;
+      height: 10px;
+      background-color: var(--positive);
+      border: 2px solid var(--outline);
+      flex-shrink: 0;
+    }
+
+    .status-square.is-closed {
+      background-color: var(--secondary);
+    }
+
+    /* Bloque 1: Hero */
+    .hero-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: stretch;
+      padding-top: var(--space-md);
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-lg);
+    }
+
+    .kicker-block {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+    }
+
+    .kicker-red {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    .kicker-black {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .kicker-mustard {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-title mark {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 0.2em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .hero-subtitle {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+      max-width: 48ch;
+    }
+
+    .hero-subtitle strong {
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .hero-specs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--border-thick);
+    }
+
+    .hero-spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: var(--space-lg);
+      border-right: var(--border-medium);
+    }
+
+    .hero-spec-item:last-child {
+      border-right: 0;
+      padding-right: 0;
+    }
+
+    .hero-spec-val {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.35rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-spec-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Hero visual card (piedra carbón + macro burger SVG) */
+    .hero-visual-frame {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .hero-visual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--primary-container);
+      padding-bottom: var(--space-sm);
+    }
+
+    .hero-visual-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--primary-container);
+    }
+
+    .hero-visual-price {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      padding: 0.25rem 0.6rem;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-burger-svg {
+      width: 100%;
+      height: auto;
+      max-height: 290px;
+      display: block;
+    }
+
+    .hero-visual-footer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      border-top: 2px solid var(--on-surface-variant);
+      padding-top: var(--space-sm);
+    }
+
+    .visual-callout {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-primary);
+    }
+
+    .visual-callout span {
+      display: block;
+      color: var(--primary-container);
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    /* Aperturas de sección (Tratamiento 3 Bauhaus) */
+    .section-block {
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-accent-red {
+      border-top: 8px solid var(--secondary);
+    }
+
+    .section-accent-mustard {
+      border-top: 8px solid var(--primary-container);
+    }
+
+    .section-accent-black {
+      border-top: 8px solid var(--primary);
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      max-width: 24ch;
+    }
+
+    .section-lede {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      max-width: 58ch;
+    }
+
+    /* Tarjetas y contenedores Bauhaus */
+    .bauhaus-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background-color: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .bauhaus-card.is-mustard {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .bauhaus-card.is-crimson {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    .bauhaus-card.is-crimson h3 {
+      color: var(--on-secondary);
+    }
+
+    .bauhaus-card.is-charcoal {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .bauhaus-card.is-charcoal h3 {
+      color: var(--on-primary);
+    }
+
+    .bauhaus-card.is-charcoal .pillar-top {
+      border-bottom-color: var(--on-surface-variant);
+    }
+
+    .bauhaus-card.is-charcoal .pillar-badge {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+
+    /* Bloque 2: Problema + Comparador interactivo del mediodía */
+    .problem-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .dilemma-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .dilemma-item {
+      border: var(--border-medium);
+      border-left: 6px solid var(--secondary);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .dilemma-item h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .dilemma-item p {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+    }
+
+    .comparator-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background-color: var(--background);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .comparator-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .comp-tab {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .comp-tab:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .comp-tab[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      transform: translate(-1px, -1px);
+    }
+
+    .comp-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--border-medium);
+    }
+
+    .metric-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-track {
+      height: 18px;
+      width: 100%;
+      background-color: var(--surface-container);
+      border: var(--border-medium);
+      overflow: hidden;
+    }
+
+    .metric-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .metric-fill.is-good { background-color: var(--positive); }
+    .metric-fill.is-warn { background-color: var(--primary-container); }
+    .metric-fill.is-bad { background-color: var(--secondary); }
+
+    .comp-verdict {
+      padding: var(--space-md);
+      border: var(--border-medium);
+      background-color: var(--surface-container-low);
+      font-size: 0.95rem;
+    }
+
+    .comp-verdict strong {
+      display: block;
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Bloque 3: Solución (3 pilares + Calculador Exprés App) */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+      display: flex;
+    }
+
+    .pillar-card {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .pillar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-sm);
+    }
+
+    .pillar-num {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.75rem;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .pillar-badge {
+      padding: 0.25rem 0.55rem;
+      border: var(--border-medium);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pillar-card h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .pillar-price {
+      font-family: var(--font-headline);
+      font-size: 2.25rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .pillar-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.95rem;
+    }
+
+    @container (min-width: 420px) {
+      .pillar-card-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-md);
+      }
+    }
+
+    /* Simulador interactivo App Exprés (< 10 min + 15% DTO) */
+    .express-tool {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background-color: var(--background);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .tool-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .slot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .slot-btn {
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .slot-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .slot-btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .inline-fields-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .bauhaus-input {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 0;
+      border-bottom: var(--border-thick);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 0;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--offset-shadow-sm);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .qty-btn:hover {
+      background-color: var(--primary-container);
+    }
+
+    .qty-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .qty-input {
+      width: 72px;
+      text-align: center;
+    }
+
+    /* Ticket resumen de la App */
+    .ticket-panel {
+      border: var(--border-thick);
+      background-color: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-thick);
+    }
+
+    .ticket-status-pill {
+      padding: 0.3rem 0.65rem;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: var(--border-medium);
+    }
+
+    .ticket-status-pill.has-discount {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .ticket-status-pill.no-discount {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      font-size: 0.95rem;
+    }
+
+    .ticket-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--border-thick);
+      font-family: var(--font-headline);
+    }
+
+    .ticket-total-val {
+      font-size: 2.25rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .ticket-guarantee {
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-guarantee strong {
+      color: var(--primary-container);
+    }
+
+    .ticket-confirmation {
+      padding: var(--space-md);
+      border: var(--border-thick);
+      background-color: var(--positive);
+      color: var(--on-positive);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .ticket-confirmation.is-visible {
+      display: flex;
+    }
+
+    /* Bloque 4: Prueba Social */
+    .social-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .hero-figure-card {
+      justify-content: space-between;
+    }
+
+    .big-stat-number {
+      font-family: var(--font-headline);
+      font-size: clamp(3.25rem, 2rem + 4vw, 5.25rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .shift-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .shift-btn {
+      min-height: 44px;
+      padding: 0.45rem 0.8rem;
+      border: 2px solid var(--on-secondary);
+      border-radius: var(--rounded);
+      background-color: transparent;
+      color: var(--on-secondary);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .shift-btn[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .shift-detail-box {
+      border-top: 2px solid var(--on-secondary);
+      padding-top: var(--space-md);
+      font-size: 0.95rem;
+    }
+
+    .stats-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-tile {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .stat-tile-val {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-tile-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Bloque 5: Contacto y Pie */
+    .contact-footer-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .contact-footer-card h2,
+    .contact-footer-card h3 {
+      color: var(--on-primary);
+    }
+
+    .contact-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      padding-block: var(--space-md);
+      border-top: 2px solid var(--on-surface-variant);
+      border-bottom: 2px solid var(--on-surface-variant);
+    }
+
+    .contact-meta-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-container);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .contact-meta-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--on-primary);
+    }
+
+    .app-drawer {
+      margin-top: var(--space-md);
+      border: 3px solid var(--primary-container);
+      background-color: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-md);
+      display: none;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .app-drawer.is-open {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .map-frame {
+      border: 3px solid var(--primary-container);
+      background-color: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .bilbao-map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .copy-feedback {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--primary-container);
+      min-height: 1.2em;
+    }
+
+    .colophon {
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Animaciones de entrada suaves con IntersectionObserver */
+    .reveal-block {
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+
+    .reveal-block.is-visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Responsive móvil obligatorio */
+    @media (max-width: 900px) {
+      .hero-section,
+      .problem-layout,
+      .express-tool,
+      .social-layout,
+      .contact-footer-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .header-inner {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .comparator-tabs {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .stats-2x2,
+      .contact-info-grid,
+      .app-drawer.is-open {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+      .contact-footer-card {
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-block {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-lockup" href="#inicio" aria-label="Euskekin, inicio">
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" role="img" aria-labelledby="logo-title">
+          <title id="logo-title">Logotipo geométrico de Euskekin: hamburguesa artesanal con sello vasco sobre fondo carbón</title>
+          <rect x="2" y="2" width="60" height="60" rx="4" fill="var(--primary)" stroke="var(--outline)" stroke-width="3" />
+          <path d="M14 26 C14 14, 50 14, 50 26 Z" fill="var(--primary-container)" stroke="var(--background)" stroke-width="2" />
+          <rect x="12" y="29" width="40" height="6" rx="2" fill="var(--secondary)" />
+          <rect x="14" y="37" width="36" height="8" rx="2" fill="var(--primary-container)" />
+          <rect x="14" y="47" width="36" height="5" rx="2" fill="var(--background)" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">EUSKEKIN</span>
+          <span class="brand-meta">Centro de Bilbao · 12:00–23:30</span>
+        </div>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a class="nav-link" href="#problema">El mediodía</a>
+        <a class="nav-link" href="#solucion">Menú y App</a>
+        <a class="nav-link" href="#prueba-social">+300 al día</a>
+        <a class="nav-link" href="#contacto">Contacto</a>
+        <div class="live-badge" id="header-live-badge" aria-live="polite">
+          <span class="status-square" id="header-status-dot" aria-hidden="true"></span>
+          <span id="header-status-text">Abierto 12:00–23:30</span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="page-grid">
+
+    <!-- BLOQUE 1: CABECERA (HERO) -->
+    <section id="inicio" class="hero-section" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <div class="kicker-block kicker-red">
+          <span>Bilbao Centro · Desde 2024</span>
+        </div>
+
+        <h1 id="hero-heading" class="hero-title">
+          Hamburguesas de Bilbao, <mark>sin rodeos.</mark>
+        </h1>
+
+        <p class="hero-subtitle">
+          Carne <strong>100 % Eusko Label</strong> a la parrilla hecha al momento y <strong>pan artesano recién horneado</strong> cada mañana. Sabor local de verdad, precio justo y cero esperas.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#app-express" onclick="focusExpressOrder(event)">
+            Pide en la App con 15% DTO
+          </a>
+          <a class="btn btn-secondary" href="#solucion">
+            Menú Txapela · 11,50 €
+          </a>
+        </div>
+
+        <div class="hero-specs-row">
+          <div class="hero-spec-item">
+            <span class="hero-spec-val tabular">11,50 €</span>
+            <span class="hero-spec-label">Menú Txapela completo</span>
+          </div>
+          <div class="hero-spec-item">
+            <span class="hero-spec-val tabular">&lt; 10 min</span>
+            <span class="hero-spec-label">Listo por App &lt; 14:00</span>
+          </div>
+          <div class="hero-spec-item">
+            <span class="hero-spec-val tabular">100 %</span>
+            <span class="hero-spec-label">Ternera Eusko Label</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-visual-frame" aria-label="Ficha visual de la Txapela Burger">
+        <div class="hero-visual-header">
+          <span class="hero-visual-tag">Parrilla sobre piedra carbón</span>
+          <span class="hero-visual-price tabular">MENÚ 11,50 €</span>
+        </div>
+
+        <svg class="hero-burger-svg" viewBox="0 0 420 300" role="img" aria-labelledby="burger-svg-title">
+          <title id="burger-svg-title">Ilustración geométrica en primer plano de la Txapela Burger de Euskekin: pan recién horneado, queso fundido, carne 100 % Eusko Label a la parrilla y sello vasco sobre piedra carbón</title>
+          <!-- Fondo piedra carbón -->
+          <rect x="10" y="10" width="400" height="280" fill="var(--primary)" stroke="var(--primary-container)" stroke-width="3" />
+          <!-- Retícula constructiva -->
+          <line x1="10" y1="70" x2="410" y2="70" stroke="var(--on-surface-variant)" stroke-width="1" />
+          <line x1="10" y1="230" x2="410" y2="230" stroke="var(--on-surface-variant)" stroke-width="1" />
+          <line x1="210" y1="10" x2="210" y2="290" stroke="var(--on-surface-variant)" stroke-width="1" />
+
+          <!-- Pan superior recién horneado -->
+          <path d="M90 120 C90 58, 330 58, 330 120 Z" fill="var(--primary-container)" stroke="var(--background)" stroke-width="3" />
+          <!-- Semillas de sésamo geométricas -->
+          <rect x="150" y="82" width="12" height="5" fill="var(--background)" />
+          <rect x="204" y="74" width="12" height="5" fill="var(--background)" />
+          <rect x="256" y="84" width="12" height="5" fill="var(--background)" />
+
+          <!-- Queso fundido -->
+          <polygon points="82,126 338,126 332,146 276,138 220,152 162,138 106,148" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />
+
+          <!-- Carne 100% Eusko Label a la parrilla -->
+          <rect x="78" y="148" width="264" height="44" rx="10" fill="var(--secondary)" stroke="var(--background)" stroke-width="3" />
+          <!-- Marcas de parrilla -->
+          <line x1="115" y1="154" x2="135" y2="186" stroke="var(--primary)" stroke-width="4" />
+          <line x1="165" y1="154" x2="185" y2="186" stroke="var(--primary)" stroke-width="4" />
+          <line x1="215" y1="154" x2="235" y2="186" stroke="var(--primary)" stroke-width="4" />
+          <line x1="265" y1="154" x2="285" y2="186" stroke="var(--primary)" stroke-width="4" />
+
+          <!-- Base de pan artesano -->
+          <path d="M90 198 L330 198 L322 232 C320 238, 100 238, 98 232 Z" fill="var(--primary-container)" stroke="var(--background)" stroke-width="3" />
+
+          <!-- Etiquetas de cota -->
+          <rect x="22" y="24" width="136" height="26" fill="var(--secondary)" />
+          <text x="30" y="42" fill="var(--on-secondary)" font-family="Montserrat, sans-serif" font-size="11" font-weight="800">TXAPELA BURGER</text>
+
+          <rect x="262" y="250" width="136" height="26" fill="var(--background)" />
+          <text x="272" y="267" fill="var(--on-surface)" font-family="Montserrat, sans-serif" font-size="11" font-weight="800">100 % EUSKO LABEL</text>
+        </svg>
+
+        <div class="hero-visual-footer">
+          <div class="visual-callout">
+            App antes de 14:00
+            <span class="tabular">15 % DTO · 9,78 €</span>
+          </div>
+          <div class="visual-callout">
+            Horario continuo
+            <span class="tabular">12:00 a 23:30</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- BLOQUE 2: EL PROBLEMA -->
+    <section id="problema" class="section-block section-accent-red reveal-block" aria-labelledby="problema-heading">
+      <div class="section-header">
+        <div class="kicker-block kicker-black">01 · La pausa del mediodía en Bilbao</div>
+        <h2 id="problema-heading" class="section-title">Comer rápido en el centro no debería obligarte a elegir mal.</h2>
+        <p class="section-lede">
+          Cuando tienes la hora justa para comer entre el trabajo, la universidad o las gestiones, el centro de Bilbao suele ponerte en un aprieto diario.
+        </p>
+      </div>
+
+      <div class="problem-layout">
+        <div class="dilemma-list">
+          <article class="dilemma-item">
+            <h3>Tiempo contado al minuto</h3>
+            <p>Entre ir, pedir, esperar y volver al despacho, perder 45 minutos sentado en un bar rompe por completo tu jornada.</p>
+          </article>
+          <article class="dilemma-item">
+            <h3>Harto de comida basura grasienta</h3>
+            <p>Las cadenas industriales salen rápido, pero pagas con carnes ultraprocesadas, pan gomoso y pesadez toda la tarde.</p>
+          </article>
+          <article class="dilemma-item">
+            <h3>Largas esperas o precios inflados</h3>
+            <p>Cuando buscas producto de calidad real en el centro, la factura sube y el servicio lento no encaja con tu mediodía.</p>
+          </article>
+        </div>
+
+        <div class="comparator-panel" aria-label="Comparador interactivo de opciones para comer al mediodía">
+          <div class="kicker-block kicker-mustard">Compara tu mediodía · Pulsa una opción</div>
+
+          <div class="comparator-tabs" role="group" aria-label="Opciones de comida al mediodía">
+            <button type="button" class="comp-tab" id="tab-fastfood" aria-pressed="false" onclick="selectLunchOption('fastfood')">
+              Comida basura
+            </button>
+            <button type="button" class="comp-tab" id="tab-bar" aria-pressed="false" onclick="selectLunchOption('bar')">
+              Bar tradicional
+            </button>
+            <button type="button" class="comp-tab" id="tab-euskekin" aria-pressed="true" onclick="selectLunchOption('euskekin')">
+              Euskekin en App
+            </button>
+          </div>
+
+          <div class="comp-metrics">
+            <div class="metric-bar-row">
+              <div class="metric-bar-head">
+                <span>Calidad del ingrediente</span>
+                <span id="comp-quality-text" class="tabular">100 % Eusko Label + pan artesano</span>
+              </div>
+              <div class="metric-track" aria-hidden="true">
+                <div class="metric-fill is-good" id="comp-quality-bar" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="metric-bar-row">
+              <div class="metric-bar-head">
+                <span>Rapidez en hora punta</span>
+                <span id="comp-speed-text" class="tabular">Listo en menos de 10 min</span>
+              </div>
+              <div class="metric-track" aria-hidden="true">
+                <div class="metric-fill is-good" id="comp-speed-bar" style="width: 96%;"></div>
+              </div>
+            </div>
+
+            <div class="metric-bar-row">
+              <div class="metric-bar-head">
+                <span>Precio en el centro</span>
+                <span id="comp-price-text" class="tabular">9,78 € (&lt; 14:00) / 11,50 €</span>
+              </div>
+              <div class="metric-track" aria-hidden="true">
+                <div class="metric-fill is-good" id="comp-price-bar" style="width: 92%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="comp-verdict" id="comp-verdict" aria-live="polite">
+            <strong>Euskekin sin rodeos: equilibrio total</strong>
+            Recoges tu Menú Txapela Burger recién hecho en menos de 10 minutos, con carne 100 % Eusko Label, pan recién horneado y un 15 % de descuento antes de las 14:00.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 3: LA SOLUCIÓN (3 PILARES + SIMULADOR APP) -->
+    <section id="solucion" class="section-block section-accent-mustard reveal-block" aria-labelledby="solucion-heading">
+      <div class="section-header">
+        <div class="kicker-block kicker-black">02 · La solución Euskekin</div>
+        <h2 id="solucion-heading" class="section-title">Tres pilares claros: producto vasco, precio redondo y servicio en minutos.</h2>
+        <p class="section-lede">
+          Sin cartas interminables ni letra pequeña. Todo gira alrededor de hacer muy pocas cosas, pero hacerlas con materia prima certificada y máxima puntualidad.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <!-- Pilar 1 -->
+        <div class="card-wrapper">
+          <article class="bauhaus-card is-mustard pillar-card">
+            <div class="pillar-top">
+              <span class="pillar-num tabular">01</span>
+              <span class="pillar-badge">Menú Estrella</span>
+            </div>
+            <h3>Menú Txapela Burger completo</h3>
+            <div class="pillar-price tabular">11,50 €</div>
+            <ul class="pillar-list">
+              <li>Hamburguesa artesanal Txapela recién hecha</li>
+              <li>Patatas fritas crujientes incluidas</li>
+              <li>Bebida a elegir en el mismo menú</li>
+            </ul>
+            <a class="btn btn-secondary btn-sm" href="#app-express" onclick="setExpressQty(1)">
+              Calcular con 15% DTO
+            </a>
+          </article>
+        </div>
+
+        <!-- Pilar 2 -->
+        <div class="card-wrapper">
+          <article class="bauhaus-card pillar-card">
+            <div class="pillar-top">
+              <span class="pillar-num tabular">02</span>
+              <span class="pillar-badge">App Mediodía</span>
+            </div>
+            <h3>Listo en menos de 10 minutos</h3>
+            <div class="pillar-price tabular">15 % DTO</div>
+            <ul class="pillar-list">
+              <li>Descuento automático pidiendo en la App antes de las 14:00</li>
+              <li>Menú Txapela rebajado a 9,78 € en horario de mediodía</li>
+              <li>Sin colas: entras, recoges en barra y sigues tu día</li>
+            </ul>
+            <a class="btn btn-primary btn-sm" href="#app-express" onclick="selectTimeSlot('13:30')">
+              Probar recogida &lt; 14:00
+            </a>
+          </article>
+        </div>
+
+        <!-- Pilar 3 -->
+        <div class="card-wrapper">
+          <article class="bauhaus-card is-charcoal pillar-card">
+            <div class="pillar-top">
+              <span class="pillar-num tabular">03</span>
+              <span class="pillar-badge">Origen Certificado</span>
+            </div>
+            <h3>Producto 100 % Eusko Label</h3>
+            <div class="pillar-price tabular">100 %</div>
+            <ul class="pillar-list">
+              <li>Ternera artesanal de caserío del País Vasco a la parrilla</li>
+              <li>Pan artesano recién horneado cada mañana</li>
+              <li>Cocinada al instante, sin congelados ni atajos</li>
+            </ul>
+            <a class="btn btn-crimson btn-sm" href="#prueba-social">
+              Ver ritmo en Bilbao
+            </a>
+          </article>
+        </div>
+      </div>
+
+      <!-- Herramienta interactiva integrada: Simulador de Pedido Exprés en la App -->
+      <div id="app-express" class="express-tool" aria-labelledby="express-title">
+        <div class="tool-controls">
+          <div>
+            <div class="kicker-block kicker-red">Simulador App Exprés</div>
+            <h3 id="express-title" style="margin-top: var(--space-md); font-size: var(--subhead-size); font-weight: 900; letter-spacing: -0.02em;">
+              Calcula tu Menú Txapela y tu hora de recogida
+            </h3>
+            <p style="color: var(--on-surface-variant); margin-top: var(--space-xs); font-size: var(--body-size);">
+              Elige a qué hora quieres recoger tu pedido dentro de nuestro horario (12:00–23:30) y comprueba al instante si aplicas el 15 % de descuento.
+            </p>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Tramos rápidos de recogida</span>
+            <div class="slot-grid" role="group" aria-label="Franjas horarias frecuentes">
+              <button type="button" class="slot-btn" data-slot="12:30" onclick="selectTimeSlot('12:30')">12:30 (15% DTO)</button>
+              <button type="button" class="slot-btn is-active" data-slot="13:30" onclick="selectTimeSlot('13:30')">13:30 (15% DTO)</button>
+              <button type="button" class="slot-btn" data-slot="13:50" onclick="selectTimeSlot('13:50')">13:50 (15% DTO)</button>
+              <button type="button" class="slot-btn" data-slot="14:30" onclick="selectTimeSlot('14:30')">14:30 (Estándar)</button>
+              <button type="button" class="slot-btn" data-slot="20:30" onclick="selectTimeSlot('20:30')">20:30 (Cena)</button>
+            </div>
+          </div>
+
+          <div class="inline-fields-row">
+            <div class="field-box">
+              <label class="control-label" for="pickup-time-input">Hora exacta (12:00–23:30)</label>
+              <input id="pickup-time-input" class="bauhaus-input tabular" type="time" value="13:30" min="12:00" max="23:30" onchange="handleCustomTimeChange(this.value)">
+            </div>
+
+            <div class="field-box">
+              <label class="control-label" for="menu-qty-input">Menús Txapela Burger</label>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" aria-label="Restar un menú" onclick="changeExpressQty(-1)">−</button>
+                <input id="menu-qty-input" class="bauhaus-input qty-input tabular" type="number" min="1" max="12" value="1" oninput="handleQtyInput(this.value)">
+                <button type="button" class="qty-btn" aria-label="Sumar un menú" onclick="changeExpressQty(1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-panel" aria-live="polite">
+          <div class="ticket-header">
+            <span style="font-family: var(--font-headline); font-weight: 900; font-size: 1.1rem;">RESUMEN EN APP</span>
+            <span id="ticket-promo-badge" class="ticket-status-pill has-discount">15 % DTO ACTIVO</span>
+          </div>
+
+          <div class="ticket-row">
+            <span id="ticket-line-label">1 × Menú Txapela Burger (11,50 €)</span>
+            <span id="ticket-subtotal" class="tabular" style="font-weight: 700;">11,50 €</span>
+          </div>
+
+          <div class="ticket-row" id="ticket-discount-row">
+            <span>Descuento App antes de 14:00 (−15 %)</span>
+            <span id="ticket-discount-val" class="tabular" style="font-weight: 800; color: var(--positive);">−1,72 €</span>
+          </div>
+
+          <div class="ticket-row">
+            <span>Preparación garantizada</span>
+            <span id="ticket-ready-time" class="tabular" style="font-weight: 700;">Listo antes de las 13:40 (&lt; 10 min)</span>
+          </div>
+
+          <div class="ticket-total">
+            <span style="font-weight: 800; font-size: 1rem;">TOTAL A PAGAR</span>
+            <span id="ticket-total-val" class="ticket-total-val tabular">9,78 €</span>
+          </div>
+
+          <div id="ticket-guarantee-note" class="ticket-guarantee">
+            <strong>Ventaja mediodía:</strong> Pidiendo antes de las 14:00 ahorras un 15 % y recoges tu pedido recién hecho en menos de 10 minutos.
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="simulateAppOrder()">
+            Simular reserva en la App ahora
+          </button>
+
+          <div id="ticket-confirmation" class="ticket-confirmation" role="status">
+            <strong id="conf-title">Pedido simulado listo para barra</strong>
+            <span id="conf-body">Código de ejemplo #EK-1330 · Carne 100 % Eusko Label a la parrilla en marcha.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 4: PRUEBA SOCIAL -->
+    <section id="prueba-social" class="section-block section-accent-black reveal-block" aria-labelledby="social-heading">
+      <div class="section-header">
+        <div class="kicker-block kicker-red">03 · Confianza en Bilbao</div>
+        <h2 id="social-heading" class="section-title">Más de 300 clientes al día nos eligen en el centro de Bilbao desde 2024.</h2>
+        <p class="section-lede">
+          Cada jornada encendemos la parrilla de 12:00 a 23:30 para demostrar que la comida rápida local puede tener sello Eusko Label y precio ajustado.
+        </p>
+      </div>
+
+      <div class="social-layout">
+        <article class="bauhaus-card is-crimson hero-figure-card">
+          <div>
+            <span class="kicker-block kicker-mustard" style="margin-bottom: var(--space-md);">Pulso diario · Bilbao Centro</span>
+            <div class="big-stat-number tabular">+300</div>
+            <p style="font-family: var(--font-headline); font-weight: 800; font-size: 1.2rem; margin-top: 0.4rem;">
+              clientes diarios servidos sin rodeos desde 2024.
+            </p>
+          </div>
+
+          <div>
+            <span class="control-label" style="color: var(--on-secondary); display: block; margin-bottom: var(--space-xs);">
+              Explora los 3 tramos de servicio del día:
+            </span>
+            <div class="shift-selector" role="group" aria-label="Tramos horarios de Euskekin">
+              <button type="button" class="shift-btn" id="shift-mediodia" aria-pressed="true" onclick="selectShift('mediodia')">12:00–14:00 · App Exprés</button>
+              <button type="button" class="shift-btn" id="shift-tarde" aria-pressed="false" onclick="selectShift('tarde')">14:00–19:30 · Continuo</button>
+              <button type="button" class="shift-btn" id="shift-noche" aria-pressed="false" onclick="selectShift('noche')">19:30–23:30 · Parrilla</button>
+            </div>
+            <div class="shift-detail-box" id="shift-detail-box" aria-live="polite">
+              <strong>Mediodía Exprés (12:00–14:00):</strong> Máxima rotación de oficinas y estudiantes del centro. Pedidos desde la App con 15 % DTO y entrega garantizada en menos de 10 minutos.
+            </div>
+          </div>
+        </article>
+
+        <div class="stats-2x2">
+          <div class="stat-tile">
+            <span class="stat-tile-label">Apertura en Bilbao</span>
+            <span class="stat-tile-val tabular">2024</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Desde el primer día sirviendo hamburguesas vascas en pleno centro.</p>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label">Sello certificado</span>
+            <span class="stat-tile-val tabular">100 %</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Exclusivamente carne 100 % Eusko Label y pan artesano recién horneado.</p>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label">Garantía App Mediodía</span>
+            <span class="stat-tile-val tabular">&lt; 10 min</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Listo en barra en menos de diez minutos pidiendo antes de las 14:00.</p>
+          </div>
+          <div class="stat-tile" style="background-color: var(--primary-container);">
+            <span class="stat-tile-label" style="color: var(--on-primary-container);">Menú Txapela Burger</span>
+            <span class="stat-tile-val tabular">11,50 €</span>
+            <p style="font-size: 0.875rem; color: var(--on-primary-container);">Hamburguesa, patatas fritas y bebida. Con App &lt;14:00: 9,78 €.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE 5: CONTACTO / PIE -->
+    <section id="contacto" class="section-block section-accent-mustard reveal-block" aria-labelledby="contacto-heading">
+      <div class="contact-footer-card">
+        <div>
+          <div class="kicker-block kicker-mustard" style="margin-bottom: var(--space-md);">04 · Pide o pásate por el local</div>
+          <h2 id="contacto-heading" class="section-title" style="max-width: 18ch;">Descarga la App de Euskekin y salta la cola.</h2>
+          <p style="color: var(--on-primary); margin-top: var(--space-sm); opacity: 0.92;">
+            Haz tu pedido antes de las 14:00 desde el móvil, aplica automáticamente el 15 % de descuento y recógelo recién hecho en el centro de Bilbao.
+          </p>
+
+          <div class="contact-info-grid" style="margin-top: var(--space-lg);">
+            <div>
+              <span class="contact-meta-label">Horario todos los días</span>
+              <span class="contact-meta-val tabular">12:00 a 23:30</span>
+            </div>
+            <div>
+              <span class="contact-meta-label">Teléfono de contacto (Bilbao)</span>
+              <span class="contact-meta-val tabular" id="phone-display">944 00 00 00</span>
+            </div>
+          </div>
+
+          <div class="hero-actions" style="margin-top: var(--space-lg);">
+            <button type="button" class="btn btn-primary" id="btn-download-app" aria-expanded="false" onclick="toggleAppDrawer()">
+              Descargar la App de Euskekin
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="copyPhone()">
+              Copiar teléfono 944 00 00 00
+            </button>
+          </div>
+          <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></div>
+
+          <div id="app-drawer" class="app-drawer" aria-live="polite">
+            <svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-labelledby="qr-title">
+              <title id="qr-title">Código QR geométrico de descarga para la App de Euskekin en iOS y Android</title>
+              <rect x="0" y="0" width="88" height="88" fill="var(--background)" stroke="var(--outline)" stroke-width="3" />
+              <rect x="8" y="8" width="24" height="24" fill="var(--primary)" />
+              <rect x="14" y="14" width="12" height="12" fill="var(--primary-container)" />
+              <rect x="56" y="8" width="24" height="24" fill="var(--primary)" />
+              <rect x="62" y="14" width="12" height="12" fill="var(--secondary)" />
+              <rect x="8" y="56" width="24" height="24" fill="var(--primary)" />
+              <rect x="14" y="62" width="12" height="12" fill="var(--primary-container)" />
+              <rect x="40" y="12" width="8" height="8" fill="var(--primary)" />
+              <rect x="40" y="28" width="8" height="16" fill="var(--secondary)" />
+              <rect x="12" y="40" width="20" height="8" fill="var(--primary)" />
+              <rect x="40" y="52" width="16" height="8" fill="var(--primary)" />
+              <rect x="64" y="44" width="16" height="8" fill="var(--primary)" />
+              <rect x="48" y="64" width="16" height="16" fill="var(--primary)" />
+              <rect x="68" y="68" width="12" height="12" fill="var(--primary-container)" />
+            </svg>
+            <div>
+              <strong style="display: block; font-family: var(--font-headline); font-size: 1rem;">App Euskekin · iOS y Android</strong>
+              <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 0.25rem;">
+                Busca «Euskekin Bilbao» en App Store o Google Play. Activa el 15 % DTO en pedidos realizados antes de las 14:00 y recogida garantizada en menos de 10 minutos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="map-frame" aria-label="Plano esquemático de Euskekin en el centro de Bilbao">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <span style="font-family: var(--font-label); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;">
+              Ubicación · Centro de Bilbao
+            </span>
+            <span style="background: var(--secondary); color: var(--on-secondary); padding: 0.15rem 0.45rem; font-family: var(--font-label); font-size: 0.7rem; font-weight: 800;">
+              RECOGIDA &lt; 10 MIN
+            </span>
+          </div>
+
+          <svg class="bilbao-map-svg" viewBox="0 0 360 220" role="img" aria-labelledby="map-svg-title">
+            <title id="map-svg-title">Mapa vectorial esquemático del centro de Bilbao mostrando la Ría del Nervión, las vías principales del Ensanche y el punto de recogida de Euskekin</title>
+            <rect x="0" y="0" width="360" height="220" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />
+            <!-- Manzanas urbanas esquemáticas -->
+            <rect x="20" y="24" width="76" height="54" fill="var(--surface-container-high)" stroke="var(--outline-variant)" stroke-width="1" />
+            <rect x="112" y="24" width="84" height="54" fill="var(--surface-container-high)" stroke="var(--outline-variant)" stroke-width="1" />
+            <rect x="20" y="96" width="76" height="62" fill="var(--surface-container-high)" stroke="var(--outline-variant)" stroke-width="1" />
+            <rect x="112" y="96" width="84" height="62" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2" />
+            <rect x="20" y="172" width="176" height="30" fill="var(--surface-container-high)" stroke="var(--outline-variant)" stroke-width="1" />
+
+            <!-- Ría del Nervión -->
+            <path d="M235 0 C220 75, 270 135, 245 220 L292 220 C315 135, 265 75, 280 0 Z" fill="var(--primary)" />
+            <text x="255" y="112" transform="rotate(-82 255 112)" fill="var(--on-primary)" font-family="Montserrat, sans-serif" font-size="10" font-weight="800" letter-spacing="2">RÍA DE BILBAO</text>
+
+            <!-- Ejes del centro -->
+            <line x1="10" y1="87" x2="232" y2="87" stroke="var(--outline)" stroke-width="3" />
+            <text x="22" y="83" fill="var(--on-surface)" font-family="Inter, sans-serif" font-size="9" font-weight="700">EJE CENTRO · BILBAO</text>
+
+            <!-- Pin Euskekin -->
+            <rect x="124" y="108" width="60" height="36" fill="var(--secondary)" stroke="var(--outline)" stroke-width="2" />
+            <text x="154" y="125" text-anchor="middle" fill="var(--on-secondary)" font-family="Montserrat, sans-serif" font-size="9" font-weight="900">EUSKEKIN</text>
+            <text x="154" y="137" text-anchor="middle" fill="var(--on-secondary)" font-family="Inter, sans-serif" font-size="8" font-weight="600">12:00–23:30</text>
+          </svg>
+
+          <p style="font-size: 0.85rem; color: var(--on-surface-variant);">
+            Abierto todos los días en el centro de Bilbao de 12:00 a 23:30. Teléfono de ejemplo para reservas e información: 944 00 00 00.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <span><strong>Euskekin Bilbao</strong> · Hamburguesas de Bilbao, sin rodeos. Desde 2024.</span>
+      <span>Fuente: Manual de Identidad y Decisiones de Diseño de Euskekin y datos de servicio en Bilbao Centro.</span>
+    </footer>
+  </main>
+
+  <script>
+    const LUNCH_OPTIONS = {
+      fastfood: {
+        qualityText: `Ultraprocesados industriales`,
+        qualityPct: 28,
+        qualityTone: `is-bad`,
+        speedText: `Rápido en barra (8–12 min)`,
+        speedPct: 76,
+        speedTone: `is-warn`,
+        priceText: `Barato, pero sin calidad local`,
+        pricePct: 68,
+        priceTone: `is-warn`,
+        verdictTitle: `Comida rápida industrial: sales del paso, pero no compensa`,
+        verdictBody: `Ahorras tiempo, pero renuncias a carne de origen local, pan recién horneado y ligereza para seguir trabajando por la tarde.`
+      },
+      bar: {
+        qualityText: `Buena cocina, tiempos variables`,
+        qualityPct: 78,
+        qualityTone: `is-warn`,
+        speedText: `45–60 min entre mesa y cuenta`,
+        speedPct: 30,
+        speedTone: `is-bad`,
+        priceText: `Ticket alto en el centro`,
+        pricePct: 45,
+        priceTone: `is-bad`,
+        verdictTitle: `Bar o restaurante tradicional: bueno, pero lento y caro para el mediodía`,
+        verdictBody: `Cuando solo dispones de media hora en el centro de Bilbao, depender de esperas en sala o menús largos complica tu jornada.`
+      },
+      euskekin: {
+        qualityText: `100 % Eusko Label + pan artesano`,
+        qualityPct: 100,
+        qualityTone: `is-good`,
+        speedText: `Listo en menos de 10 min`,
+        speedPct: 96,
+        speedTone: `is-good`,
+        priceText: `9,78 € (< 14:00) / 11,50 €`,
+        pricePct: 94,
+        priceTone: `is-good`,
+        verdictTitle: `Euskekin sin rodeos: equilibrio total`,
+        verdictBody: `Recoges tu Menú Txapela Burger recién hecho en menos de 10 minutos, con carne 100 % Eusko Label, pan recién horneado y un 15 % de descuento antes de las 14:00.`
+      }
+    };
+
+    const SHIFTS_DATA = {
+      mediodia: {
+        title: `Mediodía Exprés (12:00–14:00):`,
+        body: `Máxima rotación de oficinas y estudiantes del centro. Pedidos desde la App con 15 % DTO y entrega garantizada en menos de 10 minutos.`
+      },
+      tarde: {
+        title: `Servicio Continuo (14:00–19:30):`,
+        body: `Parrilla encendida sin pausas para quienes comen tarde o hacen un alto en la jornada. Menú Txapela Burger completo por 11,50 €.`
+      },
+      noche: {
+        title: `Cena a la Parrilla (19:30–23:30):`,
+        body: `Cierre de jornada con carne 100 % Eusko Label hecha al instante y pan artesano recién horneado hasta las 23:30 todos los días.`
+      }
+    };
+
+    let expressState = {
+      time: `13:30`,
+      qty: 1
+    };
+
+    function formatEuro(amount) {
+      return amount.toFixed(2).replace(`.`, `,`) + ` €`;
+    }
+
+    function parseMinutes(hhmm) {
+      const parts = String(hhmm || `13:30`).split(`:`);
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(h) || isNaN(m)) return 13 * 60 + 30;
+      return h * 60 + m;
+    }
+
+    function formatMinutes(totalMins) {
+      const clamped = Math.max(12 * 60, Math.min(23 * 60 + 30, totalMins));
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return String(h).padStart(2, `0`) + `:` + String(m).padStart(2, `0`);
+    }
+
+    function updateHeaderLiveStatus() {
+      const badge = document.getElementById(`header-live-badge`);
+      const dot = document.getElementById(`header-status-dot`);
+      const text = document.getElementById(`header-status-text`);
+      if (!badge || !dot || !text) return;
+
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const isOpen = mins >= 12 * 60 && mins <= 23 * 60 + 30;
+      const isPromoWindow = mins >= 12 * 60 && mins < 14 * 60;
+
+      dot.classList.toggle(`is-closed`, !isOpen);
+      badge.classList.toggle(`is-promo`, isPromoWindow);
+
+      if (isPromoWindow) {
+        text.textContent = `Ahora: 15 % DTO en App (< 14:00)`;
+      } else if (isOpen) {
+        text.textContent = `Abierto ahora · Hasta 23:30`;
+      } else {
+        text.textContent = `Abre hoy a las 12:00`;
+      }
+    }
+
+    function selectLunchOption(key) {
+      const data = LUNCH_OPTIONS[key];
+      if (!data) return;
+
+      const tabIds = {
+        fastfood: `tab-fastfood`,
+        bar: `tab-bar`,
+        euskekin: `tab-euskekin`
+      };
+      Object.keys(tabIds).forEach(function (k) {
+        const btn = document.getElementById(tabIds[k]);
+        if (btn) btn.setAttribute(`aria-pressed`, k === key ? `true` : `false`);
+      });
+
+      const qText = document.getElementById(`comp-quality-text`);
+      const qBar = document.getElementById(`comp-quality-bar`);
+      const sText = document.getElementById(`comp-speed-text`);
+      const sBar = document.getElementById(`comp-speed-bar`);
+      const pText = document.getElementById(`comp-price-text`);
+      const pBar = document.getElementById(`comp-price-bar`);
+      const verdict = document.getElementById(`comp-verdict`);
+
+      if (qText) qText.textContent = data.qualityText;
+      if (qBar) {
+        qBar.style.width = data.qualityPct + `%`;
+        qBar.className = `metric-fill ` + data.qualityTone;
+      }
+      if (sText) sText.textContent = data.speedText;
+      if (sBar) {
+        sBar.style.width = data.speedPct + `%`;
+        sBar.className = `metric-fill ` + data.speedTone;
+      }
+      if (pText) pText.textContent = data.priceText;
+      if (pBar) {
+        pBar.style.width = data.pricePct + `%`;
+        pBar.className = `metric-fill ` + data.priceTone;
+      }
+      if (verdict) {
+        verdict.innerHTML = `<strong>${data.verdictTitle}</strong>${data.verdictBody}`;
+      }
+    }
+
+    function updateExpressCalculation() {
+      const basePrice = 11.50;
+      const mins = parseMinutes(expressState.time);
+      const safeTime = formatMinutes(mins);
+      expressState.time = safeTime;
+
+      const isBeforeTwo = mins >= 12 * 60 && mins < 14 * 60;
+      const subtotal = basePrice * expressState.qty;
+      const discount = isBeforeTwo ? subtotal * 0.15 : 0;
+      const total = subtotal - discount;
+      const readyAt = formatMinutes(mins + 9);
+
+      const timeInput = document.getElementById(`pickup-time-input`);
+      if (timeInput && timeInput.value !== safeTime) {
+        timeInput.value = safeTime;
+      }
+
+      const qtyInput = document.getElementById(`menu-qty-input`);
+      if (qtyInput && Number(qtyInput.value) !== expressState.qty) {
+        qtyInput.value = String(expressState.qty);
+      }
+
+      const slotButtons = document.querySelectorAll(`.slot-btn`);
+      slotButtons.forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.slot === safeTime);
+      });
+
+      const promoBadge = document.getElementById(`ticket-promo-badge`);
+      const lineLabel = document.getElementById(`ticket-line-label`);
+      const subtotalEl = document.getElementById(`ticket-subtotal`);
+      const discountRow = document.getElementById(`ticket-discount-row`);
+      const discountVal = document.getElementById(`ticket-discount-val`);
+      const readyTimeEl = document.getElementById(`ticket-ready-time`);
+      const totalEl = document.getElementById(`ticket-total-val`);
+      const guaranteeNote = document.getElementById(`ticket-guarantee-note`);
+      const confBox = document.getElementById(`ticket-confirmation`);
+
+      if (confBox) confBox.classList.remove(`is-visible`);
+
+      if (promoBadge) {
+        promoBadge.textContent = isBeforeTwo ? `15 % DTO ACTIVO` : `TARIFA ESTÁNDAR`;
+        promoBadge.className = `ticket-status-pill ` + (isBeforeTwo ? `has-discount` : `no-discount`);
+      }
+
+      if (lineLabel) {
+        const plural = expressState.qty === 1 ? `Menú Txapela Burger` : `Menús Txapela Burger`;
+        lineLabel.textContent = `${expressState.qty} × ${plural} (11,50 €)`;
+      }
+
+      if (subtotalEl) subtotalEl.textContent = formatEuro(subtotal);
+
+      if (discountRow && discountVal) {
+        discountRow.style.opacity = isBeforeTwo ? `1` : `0.55`;
+        discountVal.textContent = isBeforeTwo ? `−` + formatEuro(discount) : `0,00 €`;
+      }
+
+      if (readyTimeEl) {
+        readyTimeEl.textContent = isBeforeTwo
+          ? `Listo antes de las ${readyAt} (< 10 min)`
+          : `Recogida estimada a las ${readyAt}`;
+      }
+
+      if (totalEl) totalEl.textContent = formatEuro(total);
+
+      if (guaranteeNote) {
+        guaranteeNote.innerHTML = isBeforeTwo
+          ? `<strong>Ventaja mediodía:</strong> Pidiendo antes de las 14:00 ahorras un 15 % (${formatEuro(discount)}) y recoges tu pedido recién hecho en menos de 10 minutos.`
+          : `<strong>Aviso de horario:</strong> El 15 % de descuento y la garantía &lt; 10 min se aplican en pedidos realizados por la App antes de las 14:00.`;
+      }
+    }
+
+    function selectTimeSlot(slot) {
+      expressState.time = slot;
+      updateExpressCalculation();
+    }
+
+    function handleCustomTimeChange(val) {
+      if (!val) return;
+      expressState.time = formatMinutes(parseMinutes(val));
+      updateExpressCalculation();
+    }
+
+    function changeExpressQty(delta) {
+      expressState.qty = Math.max(1, Math.min(12, expressState.qty + delta));
+      updateExpressCalculation();
+    }
+
+    function setExpressQty(n) {
+      expressState.qty = Math.max(1, Math.min(12, n));
+      updateExpressCalculation();
+    }
+
+    function handleQtyInput(val) {
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed)) return;
+      expressState.qty = Math.max(1, Math.min(12, parsed));
+      updateExpressCalculation();
+    }
+
+    function focusExpressOrder(evt) {
+      const target = document.getElementById(`app-express`);
+      if (!target) return;
+      if (evt) evt.preventDefault();
+      target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      selectTimeSlot(`13:30`);
+    }
+
+    function simulateAppOrder() {
+      const confBox = document.getElementById(`ticket-confirmation`);
+      const confTitle = document.getElementById(`conf-title`);
+      const confBody = document.getElementById(`conf-body`);
+      const totalEl = document.getElementById(`ticket-total-val`);
+      if (!confBox || !confTitle || !confBody || !totalEl) return;
+
+      const mins = parseMinutes(expressState.time);
+      const isBeforeTwo = mins >= 12 * 60 && mins < 14 * 60;
+      const codeNum = expressState.time.replace(`:`, ``);
+
+      confTitle.textContent = `Simulación lista · Código #EK-${codeNum}`;
+      confBody.textContent = isBeforeTwo
+        ? `${expressState.qty} Menú(s) Txapela por ${totalEl.textContent} (15 % DTO aplicado). Recogida en barra en menos de 10 minutos.`
+        : `${expressState.qty} Menú(s) Txapela por ${totalEl.textContent}. Recogida programada a partir de las ${expressState.time} en Bilbao Centro.`;
+      confBox.classList.add(`is-visible`);
+    }
+
+    function selectShift(key) {
+      const data = SHIFTS_DATA[key];
+      if (!data) return;
+
+      const shiftBtns = {
+        mediodia: `shift-mediodia`,
+        tarde: `shift-tarde`,
+        noche: `shift-noche`
+      };
+      Object.keys(shiftBtns).forEach(function (k) {
+        const btn = document.getElementById(shiftBtns[k]);
+        if (btn) btn.setAttribute(`aria-pressed`, k === key ? `true` : `false`);
+      });
+
+      const box = document.getElementById(`shift-detail-box`);
+      if (box) {
+        box.innerHTML = `<strong>${data.title}</strong> ${data.body}`;
+      }
+    }
+
+    function toggleAppDrawer() {
+      const drawer = document.getElementById(`app-drawer`);
+      const btn = document.getElementById(`btn-download-app`);
+      if (!drawer || !btn) return;
+      const isOpen = drawer.classList.toggle(`is-open`);
+      btn.setAttribute(`aria-expanded`, isOpen ? `true` : `false`);
+      btn.textContent = isOpen ? `Ocultar instrucciones de App` : `Descargar la App de Euskekin`;
+    }
+
+    function copyPhone() {
+      const feedback = document.getElementById(`copy-feedback`);
+      const phone = `944 00 00 00`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone).then(function () {
+          if (feedback) feedback.textContent = `Teléfono ${phone} copiado al portapapeles.`;
+        }).catch(function () {
+          if (feedback) feedback.textContent = `Teléfono de contacto: ${phone} (12:00–23:30).`;
+        });
+      } else if (feedback) {
+        feedback.textContent = `Teléfono de contacto: ${phone} (12:00–23:30).`;
+      }
+    }
+
+    function initRevealObserver() {
+      const items = document.querySelectorAll(`.reveal-block`);
+      if (!items.length) return;
+
+      if (!(`IntersectionObserver` in window)) {
+        items.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+
+      const observer = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      items.forEach(function (el) { observer.observe(el); });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      updateHeaderLiveStatus();
+      selectLunchOption(`euskekin`);
+      updateExpressCalculation();
+      initRevealObserver();
+    });
+  </script>
+</body>
+</html>
